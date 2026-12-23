@@ -4,6 +4,7 @@ import com.bgsoftware.common.reflection.ReflectField;
 import com.bgsoftware.wildtools.nms.NMSAdapter;
 import com.bgsoftware.wildtools.nms.v1_12_R1.tool.ToolItemStackImpl;
 import com.bgsoftware.wildtools.nms.v1_12_R1.world.FakeCraftBlock;
+import com.bgsoftware.wildtools.recipes.AdvancedShapedRecipe;
 import com.bgsoftware.wildtools.utils.items.DestroySpeedCategory;
 import com.bgsoftware.wildtools.utils.items.ToolItemStack;
 import net.minecraft.server.v1_12_R1.Block;
@@ -41,6 +42,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.Locale;
 
 public class NMSAdapterImpl implements NMSAdapter {
 
@@ -172,6 +174,15 @@ public class NMSAdapterImpl implements NMSAdapter {
     @Override
     public String getRenameText(InventoryView inventoryView) {
         return ((ContainerAnvil) ((CraftInventoryView) inventoryView).getHandle()).renameText;
+    }
+
+    @Override
+    public AdvancedShapedRecipe createRecipe(String toolName, org.bukkit.inventory.ItemStack result) {
+        String lowerName = toolName.toLowerCase(Locale.ROOT);
+        String recipeName = lowerName.replaceAll("[^a-z0-9/._-]", "_");
+        if (!recipeName.equals(lowerName))
+            recipeName += "_" + Integer.toHexString(lowerName.hashCode());
+        return new com.bgsoftware.wildtools.nms.v1_12_R1.recipe.AdvancedRecipeClassImpl(recipeName, result);
     }
 
     private static Enchantment initializeGlowEnchantment() {
